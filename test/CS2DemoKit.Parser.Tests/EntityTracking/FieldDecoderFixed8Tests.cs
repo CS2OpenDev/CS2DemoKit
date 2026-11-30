@@ -88,6 +88,7 @@ public class FieldDecoderFixed8Tests
     [Test]
     [Arguments("m_MoveType", "MoveType_t")]
     [Arguments("m_nRenderMode", "RenderMode_t")]
+    [Arguments("m_iStartAttachment", "AttachmentHandle_t")]
     public async Task Enum_ReadsEightRawBits_OnBothLanes(string name, string type)
     {
         RuntimeField field = Field(name, type, "fixed8");
@@ -99,6 +100,89 @@ public class FieldDecoderFixed8Tests
         await Assert.That(boxed.Select(v => (ulong)v!).ToArray()).IsEquivalentTo(Raw.Select(v => (ulong)v).ToArray());
         await Assert.That(typedBits).IsEqualTo(Raw.Length * 8);
         await Assert.That(boxedBits).IsEqualTo(Raw.Length * 8);
+    }
+
+    /// <summary>A type the factory does not name and that is not enum-like takes the wide lane.</summary>
+    [Test]
+    public async Task UnnamedAlias_ReadsEightRawBits_OnBothLanes()
+    {
+        RuntimeField field = Field("m_hSequence", "HSequence", "fixed8");
+
+        UInt64Decoder decoder = FieldDecoderFactory.TryCreateUInt64(field)
+                                ?? throw new InvalidOperationException("no long-lane decoder");
+        ulong[] typed = new ulong[Raw.Length];
+        BitBuffer b = new(Raw);
+        for (int i = 0; i < typed.Length; i++)
+        {
+            typed[i] = decoder(ref b);
+        }
+
+        int typedBits = b.TellBits;
+        object?[] boxed = DecodeBoxed(field, Raw, out int boxedBits);
+
+        ulong[] expected = Raw.Select(v => (ulong)v).ToArray();
+        await Assert.That(typed).IsEquivalentTo(expected);
+        await Assert.That(boxed.Select(v => (ulong)v!).ToArray()).IsEquivalentTo(expected);
+        await Assert.That(typedBits).IsEqualTo(Raw.Length * 8);
+        await Assert.That(boxedBits).IsEqualTo(Raw.Length * 8);
+    }
+
+    /// <summary>
+    ///     No demo puts fixed8 on a type with its own wire shape. If one did, every lane would keep
+    ///     that type's decoder rather than the boxed path reading eight bits and the typed lane not.
+    /// </summary>
+    [Test]
+    public async Task Bool_KeepsOneBitRead_OnBothLanes()
+    {
+        RuntimeField field = Field("m_bFoo", "bool", "fixed8");
+        byte[] data = [0b01];
+
+        IntDecoder typed = FieldDecoderFactory.TryCreateInt(field)!;
+        BitBuffer t = new(data);
+        int typedValue = typed(ref t);
+        int typedBits = t.TellBits;
+        object?[] boxed = DecodeBoxed(field, data, out int boxedBits);
+
+        await Assert.That(typedValue).IsEqualTo(1);
+        await Assert.That(typedBits).IsEqualTo(1);
+        await Assert.That(boxed[0]).IsEqualTo(true);
+        await Assert.That(boxedBits).IsEqualTo(1);
+    }
+
+    [Test]
+    public async Task CharString_KeepsStringRead()
+    {
+        RuntimeField field = Field("m_szLastPlaceName", "char", "fixed8");
+        byte[] data = [(byte)'A', (byte)'B', 0];
+
+        FieldDecoder decoder = FieldDecoderFactory.Create(field);
+        BitBuffer b = new(data);
+        object? value = decoder(ref b);
+        int bits = b.TellBits;
+
+        await Assert.That(value).IsEqualTo("AB");
+        await Assert.That(bits).IsEqualTo(data.Length * 8);
+    }
+
+    [Test]
+    public async Task Float_KeepsThirtyTwoBitRead_OnBothLanes()
+    {
+        RuntimeField field = Field("m_flFoo", "float32", "fixed8");
+        byte[] data = BitConverter.GetBytes(1.5f);
+
+        FloatDecoder typed = FieldDecoderFactory.TryCreateFloat(field)!;
+        BitBuffer t = new(data);
+        float typedValue = typed(ref t);
+        int typedBits = t.TellBits;
+        FieldDecoder boxed = FieldDecoderFactory.Create(field);
+        BitBuffer o = new(data);
+        object? boxedValue = boxed(ref o);
+        int boxedBits = o.TellBits;
+
+        await Assert.That(typedValue).IsEqualTo(1.5f);
+        await Assert.That(typedBits).IsEqualTo(32);
+        await Assert.That(boxedValue).IsEqualTo(1.5f);
+        await Assert.That(boxedBits).IsEqualTo(32);
     }
 
     /// <summary>Control: an 8-bit field from an older demo, with no encoder, is still a varint.</summary>
