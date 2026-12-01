@@ -1291,6 +1291,16 @@ input (an unclosed `ruleset: [`). Through 0.14.1 that escaped `YamlConfigLoader.
 `RulesetDocumentLoader.TryLoad` returns null for it. Only an exception from YamlDotNet's own parse is
 caught this way: an `InvalidOperationException` from anywhere else in the load still propagates.
 
+### 8-bit fields read the `fixed8` encoder (0.15.1)
+
+Demos recorded since a CS2 update between 2026-11-11 and 2026-11-13 put `var_encoder = "fixed8"` on
+every 8-bit field (`uint8`, `int8`, the 8-bit enums, and arrays and vectors of them). Through 0.15.0
+those fields were read as varints, so such a demo fails to decode early or freezes its entities part
+way through. They are now eight raw bits, with the same CLR types as before (`byte`, `sbyte`, `ulong`
+for enums). Demos without the encoder decode exactly as they did: full entity state is identical to
+0.15.0 on every pre-update demo checked. A consumer that cached results for a post-update demo under
+0.15.0 cached garbage and should recompute them.
+
 ## Credentials
 
 None to manage. nuget.org auth is a trusted-publishing policy tied to owner `sid2934`, repo

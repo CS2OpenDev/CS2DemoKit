@@ -19,8 +19,44 @@ internal static class FieldDecoderFactory
     public static FieldDecoder Create(RuntimeField field)
     {
         FieldEncodingInfo enc = ResolveEncoding(field);
-        return TryCreateKnown(field, enc) ?? Fallback(field, enc);
+        return Fixed8(field, enc) ?? TryCreateKnown(field, enc) ?? Fallback(field, enc);
     }
+
+    /// <summary>
+    ///     The <c>fixed8</c> encoder: exactly eight raw bits, not a varint. Demos recorded since the
+    ///     CS2 update of November 2026 put it on every 8-bit field (<c>uint8</c>, <c>int8</c>, the
+    ///     8-bit enums such as <c>MoveType_t</c>, and arrays and vectors of them). Read as a varint,
+    ///     any value of 128 or more took 16 bits and misaligned the rest of the packet. The value keeps
+    ///     the CLR type the varint path produced for the same type name, so readers see no change.
+    /// </summary>
+    private static FieldDecoder? Fixed8(RuntimeField field, FieldEncodingInfo enc)
+    {
+        string type = StripTemplateArgs(field.TypeName);
+        if (!IsFixed8(field, enc, type))
+        {
+            return null;
+        }
+
+        return type switch
+        {
+            "uint8" or "byte" => static (ref b) => b.ReadByte(),
+            "int8" or "sbyte" => static (ref b) => (sbyte)b.ReadByte(),
+
+            // Enums and other 8-bit aliases went through Fallback, which returns ulong.
+            _ => static (ref b) => (ulong)b.ReadByte()
+        };
+    }
+
+    /// <summary>
+    ///     Whether a field takes the eight-bit read: it carries <c>fixed8</c> and is either a named
+    ///     8-bit integer or a type the factory does not name (enums and aliases, which fall back to a
+    ///     varint). A type with its own wire shape, such as <c>bool</c>, a <c>char</c> string, a float
+    ///     or a wider integer, keeps its decoder; no demo puts <c>fixed8</c> on one, and every lane
+    ///     applies this same rule so they cannot disagree on the bits a field takes.
+    /// </summary>
+    private static bool IsFixed8(RuntimeField field, FieldEncodingInfo enc, string type) =>
+        enc.VarEncoder == "fixed8"
+        && (type is "uint8" or "byte" or "int8" or "sbyte" || TryCreateKnown(field, enc) is null);
 
     /// <summary>
     ///     The field's encoding metadata, with the serializer overrides the proto does not carry
@@ -196,7 +232,7 @@ internal static class FieldDecoderFactory
     {
         FieldEncodingInfo enc = ResolveEncoding(field);
         string type = StripTemplateArgs(field.TypeName);
-        return type switch
+        IntDecoder? varint = type switch
         {
             "bool" => (ref b) => b.ReadOneBit() ? 1 : 0,
             "uint8" or "byte" => (ref b) => (int)b.ReadUVarInt32(),
@@ -214,6 +250,16 @@ internal static class FieldDecoderFactory
                 ? static (ref b) => (int)b.ReadUVarInt64()
                 : null
         };
+
+        // Same lane, eight raw bits: see Fixed8.
+        if (varint is null || !IsFixed8(field, enc, type))
+        {
+            return varint;
+        }
+
+        return type is "int8" or "sbyte"
+            ? static (ref b) => (sbyte)b.ReadByte()
+            : static (ref b) => b.ReadByte();
     }
 
     // ── Primitives ────────────────────────────────────────────────────────────
@@ -577,7 +623,8 @@ internal static class FieldDecoderFactory
     public static UInt64Decoder? TryCreateUInt64(RuntimeField field)
     {
         FieldEncodingInfo enc = ResolveEncoding(field);
-        return StripTemplateArgs(field.TypeName) switch
+        string type = StripTemplateArgs(field.TypeName);
+        UInt64Decoder? varint = type switch
         {
             "uint64" or "ulong" => UInt64Typed(enc),
             "CHandle" or "CStrongHandle" or "CEntityHandle" => static (ref b) => b.ReadUVarInt64(),
@@ -585,6 +632,11 @@ internal static class FieldDecoderFactory
                 ? static (ref b) => b.ReadUVarInt64()
                 : null
         };
+
+        // Same lane, eight raw bits: see Fixed8.
+        return varint is not null && IsFixed8(field, enc, type)
+            ? static (ref b) => b.ReadByte()
+            : varint;
     }
 
     // The fallback family: every type the factory does not name decodes as one unsigned varint.
