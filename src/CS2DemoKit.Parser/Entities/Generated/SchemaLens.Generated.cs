@@ -24,7 +24,7 @@ public static class GeneratedLensRegistry
     ///     it matches — a mismatch means the emitted literals drifted from the
     ///     derivation (re-run codegen against the pinned SDK release).
     /// </summary>
-    public const string LensHash = "sha256:8d2d061954ecee9009123114f37679aa8471faae546b104b4b8f028071feb294";
+    public const string LensHash = "sha256:af686035264491b439727772615d8c823003ff267123b50525d6fcfa9b1ae6a4";
 
     /// <summary>
     ///     Constructs and returns the <see cref="LensState" /> encoded at codegen time.
@@ -180,7 +180,8 @@ public static class GeneratedLensRegistry
             ["m_gamePhase"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 6),
             ["m_iRoundTime"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 7),
             ["m_iRoundWinStatus"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 8),
-            ["m_totalRoundsPlayed"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 9),
+            ["m_nActiveMutators"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 9),
+            ["m_totalRoundsPlayed"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 10),
         };
         state.Fields["CCSGameRulesProxy"] = new()
         {
@@ -200,9 +201,10 @@ public static class GeneratedLensRegistry
             ["m_pGameRules.m_iAccountTerrorist"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 10),
             ["m_pGameRules.m_iRoundTime"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 11),
             ["m_pGameRules.m_iRoundWinStatus"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 12),
-            ["m_pGameRules.m_nCTsAliveAtFreezetimeEnd"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 13),
-            ["m_pGameRules.m_nTerroristsAliveAtFreezetimeEnd"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 14),
-            ["m_pGameRules.m_totalRoundsPlayed"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 15),
+            ["m_pGameRules.m_nActiveMutators"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 13),
+            ["m_pGameRules.m_nCTsAliveAtFreezetimeEnd"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 14),
+            ["m_pGameRules.m_nTerroristsAliveAtFreezetimeEnd"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 15),
+            ["m_pGameRules.m_totalRoundsPlayed"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 16),
             ["m_pGameRules.m_vMinimapMaxs"] = new FieldRule(WireType.VectorLane, LensTransform.None, LensSlot: 0),
             ["m_pGameRules.m_vMinimapMins"] = new FieldRule(WireType.VectorLane, LensTransform.None, LensSlot: 1),
         };
@@ -238,8 +240,10 @@ public static class GeneratedLensRegistry
             ["m_pInGameMoneyServices.m_iCashSpentThisRound"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 23),
             ["m_pInGameMoneyServices.m_iStartAccount"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 24),
             ["m_pInGameMoneyServices.m_iTotalCashSpent"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 25),
-            ["m_sSanitizedPlayerName"] = new FieldRule(WireType.ObjectLane, LensTransform.None, LensSlot: 1),
+            ["m_sSanitizedClanTag"] = new FieldRule(WireType.ObjectLane, LensTransform.None, LensSlot: 1),
+            ["m_sSanitizedPlayerName"] = new FieldRule(WireType.ObjectLane, LensTransform.None, LensSlot: 2),
             ["m_steamID"] = new FieldRule(WireType.LongLane, LensTransform.None, LensSlot: 2),
+            ["m_unClanId32bit"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 26),
         };
         state.Fields["CCSPlayerPawn"] = new()
         {
@@ -261,9 +265,10 @@ public static class GeneratedLensRegistry
             ["m_blindStartTime"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 3),
             ["m_blindUntilTime"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 4),
             ["m_fFlags"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 10),
-            ["m_flDeathTime"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 5),
-            ["m_flFlashDuration"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 6),
-            ["m_flFlashMaxAlpha"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 7),
+            ["m_flBigHeadScale"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 5),
+            ["m_flDeathTime"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 6),
+            ["m_flFlashDuration"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 7),
+            ["m_flFlashMaxAlpha"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 8),
             ["m_hController"] = new FieldRule(WireType.LongLane, LensTransform.HandleIndex, LensSlot: 0),
             ["m_hOriginalController"] = new FieldRule(WireType.LongLane, LensTransform.HandleIndex, LensSlot: 1),
             ["m_hOwnerEntity"] = new FieldRule(WireType.LongLane, LensTransform.HandleIndex, LensSlot: 2),
@@ -277,8 +282,8 @@ public static class GeneratedLensRegistry
             ["m_pItemServices.m_bHasDefuser"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 18),
             ["m_pItemServices.m_bHasHelmet"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 19),
             ["m_pMovementServices.m_bDucked"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 20),
-            ["m_pMovementServices.m_flDuckAmount"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 8),
-            ["m_pMovementServices.m_flStamina"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 9),
+            ["m_pMovementServices.m_flDuckAmount"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 9),
+            ["m_pMovementServices.m_flStamina"] = new FieldRule(WireType.FloatLane, LensTransform.None, LensSlot: 10),
             ["m_pMovementServices.m_nButtons"] = new FieldRule(WireType.ObjectLane, LensTransform.None, LensSlot: 1),
             ["m_pObserverServices.m_hObserverTarget"] = new FieldRule(WireType.LongLane, LensTransform.HandleIndex, LensSlot: 3),
             ["m_pObserverServices.m_iObserverMode"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 21),
@@ -573,6 +578,7 @@ public static class GeneratedLensRegistry
             ["m_nExplodeEffectTickBegin"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 9),
             ["m_nItemIndex"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 10),
             ["m_nSmokeEffectTickBegin"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 11),
+            ["m_nSmokeLightProbeRegen"] = new FieldRule(WireType.IntLane, LensTransform.None, LensSlot: 12),
             ["m_vInitialPosition"] = new FieldRule(WireType.VectorLane, LensTransform.None, LensSlot: 0),
             ["m_vInitialVelocity"] = new FieldRule(WireType.VectorLane, LensTransform.None, LensSlot: 1),
             ["m_vSmokeColor"] = new FieldRule(WireType.VectorLane, LensTransform.None, LensSlot: 2),
@@ -1123,6 +1129,7 @@ public static class GeneratedLensRegistry
             ["m_gamePhase"] = "m_gamePhase",
             ["m_iRoundTime"] = "m_iRoundTime",
             ["m_iRoundWinStatus"] = "m_iRoundWinStatus",
+            ["m_nActiveMutators"] = "m_nActiveMutators",
             ["m_totalRoundsPlayed"] = "m_totalRoundsPlayed",
         };
         state.AliasMap["CCSGameRulesProxy"] = new()
@@ -1143,6 +1150,7 @@ public static class GeneratedLensRegistry
             ["m_pGameRules.m_iAccountTerrorist"] = "m_pGameRules.m_iAccountTerrorist",
             ["m_pGameRules.m_iRoundTime"] = "m_pGameRules.m_iRoundTime",
             ["m_pGameRules.m_iRoundWinStatus"] = "m_pGameRules.m_iRoundWinStatus",
+            ["m_pGameRules.m_nActiveMutators"] = "m_pGameRules.m_nActiveMutators",
             ["m_pGameRules.m_nCTsAliveAtFreezetimeEnd"] = "m_pGameRules.m_nCTsAliveAtFreezetimeEnd",
             ["m_pGameRules.m_nTerroristsAliveAtFreezetimeEnd"] = "m_pGameRules.m_nTerroristsAliveAtFreezetimeEnd",
             ["m_pGameRules.m_totalRoundsPlayed"] = "m_pGameRules.m_totalRoundsPlayed",
@@ -1185,8 +1193,10 @@ public static class GeneratedLensRegistry
             ["m_pInGameMoneyServices.m_iCashSpentThisRound"] = "m_pInGameMoneyServices.m_iCashSpentThisRound",
             ["m_pInGameMoneyServices.m_iStartAccount"] = "m_pInGameMoneyServices.m_iStartAccount",
             ["m_pInGameMoneyServices.m_iTotalCashSpent"] = "m_pInGameMoneyServices.m_iTotalCashSpent",
+            ["m_sSanitizedClanTag"] = "m_sSanitizedClanTag",
             ["m_sSanitizedPlayerName"] = "m_sSanitizedPlayerName",
             ["m_steamID"] = "m_steamID",
+            ["m_unClanId32bit"] = "m_unClanId32bit",
         };
         state.AliasMap["CCSPlayerPawn"] = new()
         {
@@ -1214,6 +1224,7 @@ public static class GeneratedLensRegistry
             ["m_blindStartTime"] = "m_blindStartTime",
             ["m_blindUntilTime"] = "m_blindUntilTime",
             ["m_fFlags"] = "m_fFlags",
+            ["m_flBigHeadScale"] = "m_flBigHeadScale",
             ["m_flDeathTime"] = "m_flDeathTime",
             ["m_flFlashDuration"] = "m_flFlashDuration",
             ["m_flFlashMaxAlpha"] = "m_flFlashMaxAlpha",
@@ -1568,6 +1579,7 @@ public static class GeneratedLensRegistry
             ["m_nExplodeEffectTickBegin"] = "m_nExplodeEffectTickBegin",
             ["m_nItemIndex"] = "m_nItemIndex",
             ["m_nSmokeEffectTickBegin"] = "m_nSmokeEffectTickBegin",
+            ["m_nSmokeLightProbeRegen"] = "m_nSmokeLightProbeRegen",
             ["m_vInitialPosition"] = "m_vInitialPosition",
             ["m_vInitialVelocity"] = "m_vInitialVelocity",
             ["m_vSmokeColor"] = "m_vSmokeColor",
