@@ -48,11 +48,17 @@ public class EmittedWrappersStage2Tests
     // fabricate −16384 through the (cell − 32) × 512 arithmetic, so int?/float? is load-
     // bearing, not style). Absence is null, never a coordinate nobody is standing on.
     // Since 1.2.0, pawn Flags and grenade ThrowStrength: 0 is a real reading for both.
+    // Since 1.3.0, controller ClanId32bit, pawn BigHeadScale and smoke SmokeLightProbeRegen:
+    // nobody knows yet whether 0 is a reading or an absence, so null keeps them apart.
     private static readonly string[] ExpectedNullableProperties = BuildExpectedNullableProperties();
 
     private static string[] BuildExpectedNullableProperties()
     {
-        List<string> expected = ["BaseCSGrenade.ThrowStrength", "CSPlayerPawn.Flags", "CSPlayerPawn.LifeState"];
+        List<string> expected =
+        [
+            "BaseCSGrenade.ThrowStrength", "CSPlayerPawn.Flags", "CSPlayerPawn.LifeState",
+            "CSPlayerController.ClanId32bit", "CSPlayerPawn.BigHeadScale", "SmokeGrenadeProjectile.SmokeLightProbeRegen",
+        ];
         foreach (string cls in new[] { "BaseCSGrenadeProjectile", "CSPlayerPawn", "PlantedC4" })
         {
             expected.Add($"{cls}.Origin");
@@ -144,12 +150,12 @@ public class EmittedWrappersStage2Tests
     // ── 2.1 Structural assertions on the package ──────────────────────────────
 
     /// <summary>
-    ///     Wrapper census, measured at Sdk.Entities 1.2.0: 61 concrete EntityWrapper subclasses,
+    ///     Wrapper census, measured at Sdk.Entities 1.4.0: 61 concrete EntityWrapper subclasses,
     ///     16 with DECLARED properties (CBaseCSGrenade joined with ThrowStrength), 45 markers that
     ///     declare nothing but INHERIT their base's surface. The 0.1.1/0.2.0
     ///     pin "property-carrying == non-empty bindings" died with the flat emission: under
     ///     prefix layout a marker's binding IS its base's layout, so all 61 are non-empty
-    ///     (751 paths total).
+    ///     (757 paths total: 1.3.0 added five drift fields, 1.4.0 the proxy's ActiveMutators).
     /// </summary>
     [Test]
     public async Task Package_Census_SixtyOneWrappers_SixteenDeclaring_AllBindingsNonEmpty()
@@ -171,7 +177,7 @@ public class EmittedWrappersStage2Tests
         await Assert.That(EntityWrapperRegistry.Bindings.Count(b => b.CanonicalPaths.Count == 0))
             .IsEqualTo(0);
         await Assert.That(EntityWrapperRegistry.Bindings.Sum(b => b.CanonicalPaths.Count))
-            .IsEqualTo(751);
+            .IsEqualTo(757);
     }
 
     /// <summary>
