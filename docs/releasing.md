@@ -1301,6 +1301,38 @@ for enums). Demos without the encoder decode exactly as they did: full entity st
 0.15.0 on every pre-update demo checked. A consumer that cached results for a post-update demo under
 0.15.0 cached garbage and should recompute them.
 
+### The lens pins `CS2OpenDev.Sdk.Entities` 1.4.0 and binds six more fields (0.16.0)
+
+The pin moves from 1.2.0 to 1.4.0, so a consumer that also references the SDK package directly
+must move with it. 1.3.0 curates `m_sSanitizedClanTag` and `m_unClanId32bit` on
+`CCSPlayerController`, `m_flBigHeadScale` on `CCSPlayerPawn`, `m_nActiveMutators` on
+`CCSGameRules` and `m_nSmokeLightProbeRegen` on `CSmokeGrenadeProjectile`. 1.4.0 adds
+`m_pGameRules.m_nActiveMutators` on `CCSGameRulesProxy`, which is the copy a demo carries. The
+regenerated lens has 757 rules on 61 classes (751 before), and `GeneratedLensRegistry.LensHash` is
+now `sha256:af686035264491b439727772615d8c823003ff267123b50525d6fcfa9b1ae6a4`. The SDK's own
+`EntityWrapperRegistry.LensHash` reads
+`sha256:983a2e09d2c99956e750bdfdff9cf85eee3e3b961049be16248ebfd736909aa7`.
+
+`ClanId32bit`, `BigHeadScale` and `SmokeLightProbeRegen` are nullable on the SDK wrappers, since
+nobody knows yet whether 0 is a reading or an absence. Lane slots after a new field on the same
+class shift, so a slot number read from 0.15's lens is stale. No shipped read changes, and the
+goldens do not move.
+
+### YamlDotNet moves from 16.3.0 to 18.1.2 (0.16.0)
+
+GHSA-r5w3-c3gf-w53h (high, published 2026-12-02) covers YamlDotNet 16.3.0: recursive node hashing
+can exhaust the stack. 18.1.2 is the first patched version, and a consumer that restores with
+warnings as errors fails on NU1903 until it moves. `CS2DemoKit.Analysis` now depends on 18.1.2.
+
+18.0.0 adds two members to `ITypeInspector` and `TypeInspectorSkeleton`, so a consumer that
+implements its own type inspector must add them. Nothing in this repository implements one.
+
+18.x also limits how deep a document may nest, where 16.3.0 read until the stack ran out. The
+ruleset loader now sets that limit explicitly to 100 (`RulesetDocumentLoader.MaxNestingDepth`), so
+a ruleset with 100 or more nested mappings or sequences fails to load. It surfaces as that file's
+error, "the document nests deeper than 100 levels", with no line or column, and the other files
+still load. The deepest shipped ruleset nests 6.
+
 ## Credentials
 
 None to manage. nuget.org auth is a trusted-publishing policy tied to owner `sid2934`, repo

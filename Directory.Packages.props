@@ -23,11 +23,11 @@
         <PackageVersion Include="CS2OpenDev.Sdk" Version="0.9.0"/>
         <PackageVersion Include="CS2OpenDev.Sdk.GameEvents" Version="0.9.0"/>
         <PackageVersion Include="CS2OpenDev.Sdk.Entities.Abstractions" Version="1.0.3"/>
-        <PackageVersion Include="CS2OpenDev.Sdk.Entities" Version="1.2.0"/>
+        <PackageVersion Include="CS2OpenDev.Sdk.Entities" Version="1.4.0"/>
 
         <!-- Analysis. Logging is abstractions-only (no provider), YAML is the rule format. -->
         <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0"/>
-        <PackageVersion Include="YamlDotNet" Version="16.3.0"/>
+        <PackageVersion Include="YamlDotNet" Version="18.1.2"/>
 
         <!-- Tests. TUnit, not xUnit/NUnit — heavy fixtures rely on its [NotInParallel]. -->
         <PackageVersion Include="TUnit" Version="0.25.21"/>
