@@ -155,7 +155,7 @@ public class EmittedWrappersStage2Tests
     ///     declare nothing but INHERIT their base's surface. The 0.1.1/0.2.0
     ///     pin "property-carrying == non-empty bindings" died with the flat emission: under
     ///     prefix layout a marker's binding IS its base's layout, so all 61 are non-empty
-    ///     (757 paths total: 1.3.0 added five drift fields, 1.4.0 the proxy's ActiveMutators).
+    ///     (757 paths total).
     /// </summary>
     [Test]
     public async Task Package_Census_SixtyOneWrappers_SixteenDeclaring_AllBindingsNonEmpty()
@@ -320,10 +320,9 @@ public class EmittedWrappersStage2Tests
     }
 
     /// <summary>
-    ///     The read-policy census, re-measured on 0.3.0: the nullable value-typed set is exactly
-    ///     <c>m_lifeState</c> plus the three seen-aware <c>Origin</c>s, unchanged by the
-    ///     inheritance emit because the census is DeclaredOnly and inherited properties declare
-    ///     nowhere new; every other schema property is 0-default. Also pins <c>Buttons</c> as
+    ///     The read-policy census: the nullable value-typed set is exactly
+    ///     <see cref="ExpectedNullableProperties" />, measured DeclaredOnly so inherited properties
+    ///     do not repeat; every other schema property is 0-default. Also pins <c>Buttons</c> as
     ///     <see cref="ulong" /> (the width derived through CInButtonState), the handle properties
     ///     as raw <see cref="uint" />, and the companion types: <c>ActiveWeapon</c>/
     ///     <c>LastWeapon</c> are <see cref="BasePlayerWeapon" />? again now that the hierarchy
@@ -332,7 +331,7 @@ public class EmittedWrappersStage2Tests
     ///     stays <see cref="CSPlayerPawn" />?.
     /// </summary>
     [Test]
-    public async Task Package_ReadPolicies_NullableSetIsLifeStatePlusThreeOrigins_ButtonsIsUlong()
+    public async Task Package_ReadPolicies_NullableSetIsTheCuratedSet_ButtonsIsUlong()
     {
         List<string> nullableValueProps = new();
         foreach (Type wrapper in WrapperTypes())
@@ -356,6 +355,12 @@ public class EmittedWrappersStage2Tests
             .IsEqualTo(typeof(int?));
         await Assert.That(typeof(BaseCSGrenade).GetProperty("ThrowStrength")!.PropertyType)
             .IsEqualTo(typeof(float?));
+        await Assert.That(typeof(CSPlayerController).GetProperty("ClanId32bit")!.PropertyType)
+            .IsEqualTo(typeof(int?));
+        await Assert.That(typeof(CSPlayerPawn).GetProperty("BigHeadScale")!.PropertyType)
+            .IsEqualTo(typeof(float?));
+        await Assert.That(typeof(SmokeGrenadeProjectile).GetProperty("SmokeLightProbeRegen")!.PropertyType)
+            .IsEqualTo(typeof(int?));
         await Assert.That(typeof(CSPlayerPawn).GetProperty("Buttons")!.PropertyType)
             .IsEqualTo(typeof(ulong));
         await Assert.That(typeof(CSPlayerPawn).GetProperty("ControllerHandle")!.PropertyType)

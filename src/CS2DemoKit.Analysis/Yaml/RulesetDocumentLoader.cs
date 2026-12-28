@@ -73,6 +73,9 @@ public static class RulesetDocumentLoader
         ]);
     }
 
+    /// <summary>Deepest nesting a ruleset may use. Set explicitly so it does not follow YamlDotNet's default.</summary>
+    internal const int MaxNestingDepth = 100;
+
     /// <summary>
     ///     Parses a YAML stream into its documents, skipping empty ones (a trailing <c>---</c>, a
     ///     comment-only document) so they neither load nor fail. Each document keeps its 1-based
@@ -84,11 +87,17 @@ public static class RulesetDocumentLoader
     /// <exception cref="YamlException">The stream is not well-formed YAML.</exception>
     internal static IReadOnlyList<(int Index, YamlNode Root)> ParseDocuments(string yaml)
     {
-        YamlStream stream = [];
+        YamlStream stream = new() { MaxDepth = MaxNestingDepth };
         using StringReader reader = new(yaml);
         try
         {
             stream.Load(reader);
+        }
+        catch (InvalidOperationException ex) when (ex.Message.Contains("maximum depth", StringComparison.Ordinal))
+        {
+            // YamlDotNet reports the depth limit with this message and no position.
+            throw new YamlScannerException(new InvalidOperationException(
+                $"the document nests deeper than {MaxNestingDepth} levels, the most a ruleset may", ex));
         }
         catch (InvalidOperationException ex)
         {
@@ -184,9 +193,10 @@ public static class RulesetDocumentLoader
 }
 
 /// <summary>
-///     YamlDotNet's scanner failing with an <see cref="InvalidOperationException" /> instead of a
-///     <see cref="YamlException" />, wrapped by <c>RulesetDocumentLoader.ParseDocuments</c> so callers catch
-///     one type. It carries no position: the scanner's exception has none.
+///     YamlDotNet failing with an <see cref="InvalidOperationException" /> instead of a
+///     <see cref="YamlException" />: the scanner on some malformed flow input, or a document past
+///     <c>RulesetDocumentLoader.MaxNestingDepth</c>. Wrapped by <c>RulesetDocumentLoader.ParseDocuments</c>
+///     so callers catch one type. It carries no position: YamlDotNet's exception has none.
 /// </summary>
 internal sealed class YamlScannerException(InvalidOperationException inner)
     : YamlException(inner.Message, inner);

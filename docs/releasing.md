@@ -1301,18 +1301,6 @@ for enums). Demos without the encoder decode exactly as they did: full entity st
 0.15.0 on every pre-update demo checked. A consumer that cached results for a post-update demo under
 0.15.0 cached garbage and should recompute them.
 
-## Credentials
-
-None to manage. nuget.org auth is a trusted-publishing policy tied to owner `sid2934`, repo
-`CS2OpenDev/CS2DemoKit`, workflow `nuget.yml`; the login step trades the run's OIDC token for a
-short-lived key. GitHub Packages uses the built-in `GITHUB_TOKEN`. Both pushes use
-`--skip-duplicate`, so re-running a tag build on the same commit is safe.
-
-That flag has one sharp edge, and it is aimed at the prerelease line: see
-[Never move a prerelease tag, bump the counter](#never-move-a-prerelease-tag-bump-the-counter) above.
-
-Symbol packages ship as a run artifact rather than to GitHub Packages, which rejects `.snupkg`.
-
 ### The lens pins `CS2OpenDev.Sdk.Entities` 1.4.0 and binds six more fields (0.16.0)
 
 The pin moves from 1.2.0 to 1.4.0, so a consumer that also references the SDK package directly
@@ -1337,6 +1325,22 @@ can exhaust the stack. 18.1.2 is the first patched version, and a consumer that 
 warnings as errors fails on NU1903 until it moves. `CS2DemoKit.Analysis` now depends on 18.1.2.
 
 18.0.0 adds two members to `ITypeInspector` and `TypeInspectorSkeleton`, so a consumer that
-implements its own type inspector must add them. 18.1.0 sets a default maximum recursion depth of
-130 on deserialization. Nothing in this repository implements a type inspector, and no shipped
-ruleset nests near that depth.
+implements its own type inspector must add them. Nothing in this repository implements one.
+
+18.x also limits how deep a document may nest, where 16.3.0 read until the stack ran out. The
+ruleset loader now sets that limit explicitly to 100 (`RulesetDocumentLoader.MaxNestingDepth`), so
+a ruleset with 100 or more nested mappings or sequences fails to load. It surfaces as that file's
+error, "the document nests deeper than 100 levels", with no line or column, and the other files
+still load. The deepest shipped ruleset nests 6.
+
+## Credentials
+
+None to manage. nuget.org auth is a trusted-publishing policy tied to owner `sid2934`, repo
+`CS2OpenDev/CS2DemoKit`, workflow `nuget.yml`; the login step trades the run's OIDC token for a
+short-lived key. GitHub Packages uses the built-in `GITHUB_TOKEN`. Both pushes use
+`--skip-duplicate`, so re-running a tag build on the same commit is safe.
+
+That flag has one sharp edge, and it is aimed at the prerelease line: see
+[Never move a prerelease tag, bump the counter](#never-move-a-prerelease-tag-bump-the-counter) above.
+
+Symbol packages ship as a run artifact rather than to GitHub Packages, which rejects `.snupkg`.

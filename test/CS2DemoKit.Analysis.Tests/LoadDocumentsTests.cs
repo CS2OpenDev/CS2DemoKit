@@ -330,4 +330,34 @@ public class LoadDocumentsTests
         await Assert.That(caught!.InnerException).IsTypeOf<InvalidOperationException>();
     }
 
+    /// <summary>
+    ///     A document one level past the limit is that file's error, and the message names the limit
+    ///     rather than calling a well-formed document malformed.
+    /// </summary>
+    [Test]
+    public async Task NestingPastTheLimit_IsAnError_ThatNamesTheLimit()
+    {
+        static string Nested(int depth)
+        {
+            System.Text.StringBuilder yaml = new();
+            for (int i = 0; i < depth; i++)
+            {
+                yaml.Append(' ', i * 2).Append('k').Append(i).Append(":\n");
+            }
+
+            return yaml.Append(' ', depth * 2).Append("leaf: 1\n").ToString();
+        }
+
+        int limit = RulesetDocumentLoader.MaxNestingDepth;
+        await Assert.That(RulesetDocumentLoader.ParseDocuments(Nested(limit - 2))).HasCount(1);
+
+        RuleConfigLoadResult result = YamlConfigLoader.LoadDocuments([("deep.yaml", Nested(limit)), ("healthy.yaml", Healthy)]);
+        using (Assert.Multiple())
+        {
+            await Assert.That(result.Rulesets.Select(r => r.Id)).IsEquivalentTo(["healthy"]);
+            await Assert.That(result.FailedFiles).IsEquivalentTo(["deep.yaml"]);
+            await Assert.That(result.Errors.Single().Message).Contains($"deeper than {limit} levels");
+        }
+    }
+
 }
