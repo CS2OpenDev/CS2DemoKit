@@ -224,30 +224,37 @@ public sealed class PawnReadContext
 ///     against, so a provider that reads the same leaf on every pawn of a class pays the
 ///     string-keyed probe once per shape instead of once per pawn-frame. Different trackers build
 ///     different shape instances, so a worker's provider clone re-resolves on its own tracker.
-///     The cached pair is one immutable object, so a reader can never observe a torn (shape, slot).
+///     <para>
+///         A cursor is owned by a single thread: the sequential scanner, or one pipelined worker's
+///         provider clone (<see cref="IWorkerCloneable{T}.CloneForWorker" /> hands every worker its
+///         own cursor). The memo is therefore two plain fields rather than one immutable record —
+///         there is no second reader to observe a torn (shape, slot), and the record it replaced
+///         allocated on every shape change, a top per-frame churn site on the digest path.
+///     </para>
 /// </summary>
 internal sealed class LaneCursor
 {
-    private Resolved? _last;
+    private SlotAddr _lastAddr;
+    private ClassShape? _lastShape;
+    private bool _resolved;
 
     /// <summary>The lane address of <paramref name="path" /> on the entity's bound shape, or <see cref="SlotAddr.Fallback" />.</summary>
     public SlotAddr Resolve(EntityState entity, string path)
     {
         ClassShape? shape = entity.Shape;
-        Resolved? last = _last;
-        if (last is not null && ReferenceEquals(last.Shape, shape))
+        if (_resolved && ReferenceEquals(_lastShape, shape))
         {
-            return last.Addr;
+            return _lastAddr;
         }
 
         SlotAddr addr = shape is not null && shape.PathToSlot.TryGetValue(path, out SlotAddr found)
             ? found
             : SlotAddr.Fallback;
-        _last = new Resolved(shape, addr);
+        _lastShape = shape;
+        _lastAddr = addr;
+        _resolved = true;
         return addr;
     }
-
-    private sealed record Resolved(ClassShape? Shape, SlotAddr Addr);
 }
 
 /// <summary>What a lane probe found for a path: a seen typed slot, a seen object slot, or nothing on a lane.</summary>

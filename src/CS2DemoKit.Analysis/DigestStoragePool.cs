@@ -1,5 +1,7 @@
 #region
 
+using System.Collections.Concurrent;
+
 using CS2DemoKit.Analysis.Observation;
 
 #endregion
@@ -33,8 +35,11 @@ internal sealed class DigestStoragePool
     /// </summary>
     internal const int ProjectileBlockRows = 1024;
 
-    private readonly Stack<PerPawnColumns> _columns = new();
-    private readonly object _gate = new();
+    // Lock-free: the producer rents on its worker thread while the consumer returns from the
+    // evaluation thread, so this recycle pool is hit from two threads per stream. A ConcurrentStack
+    // keeps the LIFO recycle without a Monitor (the Rent/Return gate was a top contention site under
+    // the pipelined fan-out). The projectile block state below stays producer-thread-only.
+    private readonly ConcurrentStack<PerPawnColumns> _columns = new();
 
     // Producer thread only. The digest being filled owns [_used - count, _used) of _block, and
     // the last digest committed owns the _prev segment, which may sit in an earlier block.
@@ -50,11 +55,7 @@ internal sealed class DigestStoragePool
     /// </summary>
     public PerPawnColumns RentColumns(DigestColumnLayout layout, int capacity)
     {
-        PerPawnColumns? columns;
-        lock (_gate)
-        {
-            _columns.TryPop(out columns);
-        }
+        _columns.TryPop(out PerPawnColumns? columns);
 
         if (columns is null)
         {
@@ -128,9 +129,6 @@ internal sealed class DigestStoragePool
     public void Return(PerPawnColumns columns)
     {
         columns.Reset();
-        lock (_gate)
-        {
-            _columns.Push(columns);
-        }
+        _columns.Push(columns);
     }
 }
