@@ -103,11 +103,16 @@ internal sealed class PerPawnDeltaState
     internal ulong[] PresentScratch { get; }
 
     /// <summary>
-    ///     How many rows the previous frame emitted, which sizes the next frame's row storage: a
-    ///     stream that emits a row per live pawn every frame allocates exactly once per frame, and
-    ///     one that emits a row every few hundred frames never over-reserves by more than a frame.
+    ///     The most rows any frame on this delta has emitted so far, which sizes the next frame's row
+    ///     storage. A freshly allocated instance is born at this peak instead of doubling 4→8→16 as
+    ///     it fills, so a cold instance the pool hands back during consumer lag grows at most once
+    ///     (the first frame to reach a new high) rather than on several of its first frames. The
+    ///     delta — and so this peak — is per producing unit (one per chunk on the pipelined path, so
+    ///     the hint is seeded afresh each chunk, though the pool's already-grown recycled instances
+    ///     mask most cold allocations). The peak is bounded by the live pawn count, so over-reserving
+    ///     costs at most a handful of rows.
     /// </summary>
-    internal int LastRowCount { get; set; }
+    internal int PeakRowCount { get; set; }
 
     /// <summary>Bit per slot 0..63: the slot got a pawn row on the frame being built.</summary>
     internal ulong PawnSlotsRead { get; set; }

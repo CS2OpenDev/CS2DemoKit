@@ -122,7 +122,10 @@ internal static class EntityDigestExtractor
                 ReadPawnlessControllers(tracker, delta, d);
             }
 
-            delta.LastRowCount = d.PerPawn.Count;
+            if (d.PerPawn.Count > delta.PeakRowCount)
+            {
+                delta.PeakRowCount = d.PerPawn.Count;
+            }
         }
 
         d.Singletons = singletonProviders.Count > 0 ? new object?[singletonProviders.Count] : [];
@@ -370,7 +373,7 @@ internal static class EntityDigestExtractor
     {
         if (ReferenceEquals(digest.PerPawn, PerPawnColumns.Empty))
         {
-            int capacity = Math.Max(PerPawnColumns.InitialCapacity, delta.LastRowCount);
+            int capacity = Math.Max(PerPawnColumns.InitialCapacity, delta.PeakRowCount);
             digest.PerPawn = delta.Storage is { } pool
                 ? pool.RentColumns(delta.Layout, capacity)
                 : new PerPawnColumns(delta.Layout, capacity);
